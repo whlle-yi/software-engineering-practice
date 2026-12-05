@@ -1,0 +1,33 @@
+% 禁止西文自动断词（签名宁可换行也不拆词）
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ============================================================
+% 详细设计说明书 · 八张接口关系图（图 X-3）统一样式
+% 依据 pretty-charts：references/diagrams.md（T2 报告级）+ business 色板
+% 语义映射：实线箭头 = 同步调用；虚线箭头 = 数据读写；本模块 = 主色实心
+% 版式：四层带（上层调用方 → 本模块 → 下层/平层被调 → 关联数据结构），层名标于左侧
+% ============================================================
+\tikzset{
+  % ---- 节点 ----
+  iface box/.style={draw=pcBiz!80, fill=white, rounded corners=2pt, align=center,
+                    font=\normalsize, text=pcBizText, inner sep=4pt,
+                    minimum height=1.10cm, line width=0.55pt},
+  iface up/.style={iface box, text width=3.70cm, minimum height=1.35cm},           % 上层调用方
+  iface self/.style={draw=pcBiz, fill=pcBiz, text=white, rounded corners=2.5pt,
+                     align=center, font=\normalsize, inner sep=6pt,
+                     minimum height=1.10cm, minimum width=12.30cm, line width=0.9pt},
+  iface down/.style={iface box, text width=2.72cm, minimum height=1.50cm},         % 下层子程序／平层被调
+  iface down wide/.style={iface box, text width=3.50cm, minimum height=1.50cm},
+  iface ext/.style={iface box, draw=pcBizAccent, dashed, text width=2.72cm, minimum height=1.50cm},
+  iface data/.style={draw=pcBizNeutral, fill=white, rounded corners=2pt, align=left,
+                     font=\normalsize, text=pcBizTick, inner sep=5pt, text width=12.10cm,
+                     line width=0.55pt},
+  % ---- 层名（左侧）----
+  iface band/.style={font=\normalsize, text=pcBizTick!85, align=right},
+  % ---- 连线 ----
+  iface call/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText},
+  iface back/.style={iface call, dashed},
+  iface dataflow/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=pcBizNeutral, dashed},
+  iface tag/.style={font=\small, text=pcBizTick, fill=white, inner sep=1.5pt},
+}

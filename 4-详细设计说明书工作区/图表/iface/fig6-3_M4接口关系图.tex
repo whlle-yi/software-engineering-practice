@@ -1,0 +1,52 @@
+% 图 6-3  M4 自动排课引擎 · 接口关系图
+% 依据：详设 6.8 接口；pretty-charts T2 报告级，business 色板，四层带版式
+\documentclass[border=8pt,10pt]{standalone}
+\input{../flow/tikz/preamble.tex}
+\input{../flow/tikz/flowchart-styles.tex}
+\input{../flow/tikz/bizmode.tex}
+\input{ifcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---- 上层：调用方 ----
+  \node[iface up] (u1) at (-2.30, 0.00) {管理员页面 · 期初排课\\[1pt]
+      {\small solve(term\_id)$\rightarrow$全量解}};
+  \node[iface up] (u2) at (2.30, 0.00) {M5 调课审核（事务内）\\[1pt]
+      {\small relocal(term\_id, affected)}};
+
+  % ---- 本模块 ----
+  \node[iface self] (m) at (0.00, -2.55) {M4 自动排课引擎（ENGINE）\\[1pt]
+      {\small 两阶段求解：构造 ＋ 优化；冲突检测兜底}};
+
+  % ---- 下层：子程序／被调模块 ----
+  \node[iface down] (d1) at (-4.75, -5.05) {约束建模\\[1pt]
+      {\small build\_model}};
+  \node[iface down] (d2) at (-1.58, -5.05) {搜索求解\\[1pt]
+      {\small greedy / optimize}};
+  \node[iface down] (d3) at (1.58, -5.05) {冲突检测\\[1pt]
+      {\small full\_scan}};
+  \node[iface down] (d4) at (4.75, -5.05) {M8 数据访问\\[1pt]
+      {\small 读写分离}};
+
+  % ---- 关联数据结构 ----
+  \node[iface data] (db) at (0, -7.15) {读：teaching\_task、classroom、teacher、constraint\_config\\
+      写：schedule\_record（写锁串行，与调课重排互斥）};
+
+  % ---- 层名 ----
+  \node[iface band, rotate=90] at (-6.62, 0.00) {上层};
+  \node[iface band, rotate=90] at (-6.62, -2.55) {本模块};
+  \node[iface band, rotate=90] at (-6.62, -5.05) {下层};
+  \node[iface band, rotate=90] at (-6.62, -7.15) {数据结构};
+
+  % ---- 连线 ----
+  \draw[iface call] (u1.south) -- node[iface tag, right=2pt]{进程内调用} (m.north -| u1.south);
+  \draw[iface call] (u2.south) -- node[iface tag, right=2pt]{进程内调用} (m.north -| u2.south);
+  \draw[iface call] (m.south -| d1.north) -- (d1.north);
+  \draw[iface call] (m.south -| d2.north) -- (d2.north);
+  \draw[iface call] (m.south -| d3.north) -- (d3.north);
+  \draw[iface call] (m.south -| d4.north) -- node[iface tag, right=2pt]{读写} (d4.north);
+  \draw[iface dataflow] (d4.south) -- node[iface tag, right=2pt]{读／写} (db.north -| d4.south);
+\end{tikzpicture}
+\end{document}

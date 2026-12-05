@@ -1,0 +1,46 @@
+% 图 5-3  M3 排课约束配置 · 接口关系图
+% 依据：详设 5.8 接口；pretty-charts T2 报告级，business 色板，四层带版式
+\documentclass[border=8pt,10pt]{standalone}
+\input{../flow/tikz/preamble.tex}
+\input{../flow/tikz/flowchart-styles.tex}
+\input{../flow/tikz/bizmode.tex}
+\input{ifcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---- 上层：调用方 ----
+  \node[iface up] (u1) at (-4.25, 0.00) {表示层 · 约束配置页\\[1pt]
+      {\small POST /api/conf/*}};
+  \node[iface up] (u2) at (0.00, 0.00) {M7 智能体\\[1pt]
+      {\small save\_preference(偏好项)}};
+  \node[iface up] (u3) at (4.25, 0.00) {M4 排课引擎\\[1pt]
+      {\small get\_active\_constraints\\[0pt](term\_id)}};
+
+  % ---- 本模块 ----
+  \node[iface self] (m) at (0.00, -2.55) {M3 排课约束配置（CONF）\\[1pt]
+      {\small 约束录入 · 状态生效 · 取有效集}};
+
+  % ---- 下层：子程序／被调模块 ----
+  \node[iface down wide] (d1) at (0.00, -5.05) {M8 数据访问与审计\\[1pt]
+      {\small 读写两表}};
+
+  % ---- 关联数据结构 ----
+  \node[iface data] (db) at (0, -7.15) {读写：constraint\_config（类型、作用域、权重、生效状态）\\
+      teacher\_preference（教师、偏好项、确认状态）};
+
+  % ---- 层名 ----
+  \node[iface band, rotate=90] at (-6.62, 0.00) {上层};
+  \node[iface band, rotate=90] at (-6.62, -2.55) {本模块};
+  \node[iface band, rotate=90] at (-6.62, -5.05) {下层};
+  \node[iface band, rotate=90] at (-6.62, -7.15) {数据结构};
+
+  % ---- 连线 ----
+  \draw[iface call] (u1.south) -- node[iface tag, left=2pt]{HTTPS} (m.north -| u1.south);
+  \draw[iface call] (u2.south) -- node[iface tag, right=2pt]{进程内调用} (m.north -| u2.south);
+  \draw[iface call] (u3.south) -- node[iface tag, right=2pt]{进程内调用} (m.north -| u3.south);
+  \draw[iface call] (m.south -| d1.north) -- node[iface tag, right=2pt]{进程内调用} (d1.north);
+  \draw[iface dataflow] (d1.south) -- node[iface tag, right=2pt]{读／写} (db.north -| d1.south);
+\end{tikzpicture}
+\end{document}

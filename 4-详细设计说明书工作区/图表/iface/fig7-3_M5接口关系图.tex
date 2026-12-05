@@ -1,0 +1,49 @@
+% 图 7-3  M5 调课申请与审核 · 接口关系图
+% 依据：详设 7.8 接口；pretty-charts T2 报告级，business 色板，四层带版式
+\documentclass[border=8pt,10pt]{standalone}
+\input{../flow/tikz/preamble.tex}
+\input{../flow/tikz/flowchart-styles.tex}
+\input{../flow/tikz/bizmode.tex}
+\input{ifcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---- 上层：调用方 ----
+  \node[iface up] (u1) at (-2.30, 0.00) {教师申请页\\[1pt]
+      {\small apply(...)$\rightarrow$申请编号}};
+  \node[iface up] (u2) at (2.30, 0.00) {管理员审核页\\[1pt]
+      {\small review(id, verdict)}};
+
+  % ---- 本模块 ----
+  \node[iface self] (m) at (0.00, -2.55) {M5 调课申请与审核（ADJUST）\\[1pt]
+      {\small 申请—审核—重排同一事务}};
+
+  % ---- 下层：子程序／被调模块 ----
+  \node[iface down wide] (d1) at (-4.25, -5.05) {M4 局部重排\\[1pt]
+      {\small relocal(term\_id, affected)}};
+  \node[iface down wide] (d2) at (0.00, -5.05) {M6 通知事件\\[1pt]
+      {\small notify\_change(affected)}};
+  \node[iface down wide] (d3) at (4.25, -5.05) {M8 数据访问\\[1pt]
+      {\small 读写两表}};
+
+  % ---- 关联数据结构 ----
+  \node[iface data] (db) at (0, -7.15) {读写：adjust\_request（申请编号、任务、原安排、期望、理由、状态、意见）\\
+      schedule\_record（安排与状态变更，与审核同事务提交）};
+
+  % ---- 层名 ----
+  \node[iface band, rotate=90] at (-6.62, 0.00) {上层};
+  \node[iface band, rotate=90] at (-6.62, -2.55) {本模块};
+  \node[iface band, rotate=90] at (-6.62, -5.05) {下层};
+  \node[iface band, rotate=90] at (-6.62, -7.15) {数据结构};
+
+  % ---- 连线 ----
+  \draw[iface call] (u1.south) -- node[iface tag, right=2pt]{HTTPS} (m.north -| u1.south);
+  \draw[iface call] (u2.south) -- node[iface tag, right=2pt]{HTTPS} (m.north -| u2.south);
+  \draw[iface call] (m.south -| d1.north) -- node[iface tag, right=2pt]{进程内调用} (d1.north);
+  \draw[iface call] (m.south -| d2.north) -- node[iface tag, right=2pt]{进程内调用} (d2.north);
+  \draw[iface call] (m.south -| d3.north) -- node[iface tag, right=2pt]{读写} (d3.north);
+  \draw[iface dataflow] (d3.south) -- node[iface tag, right=2pt]{读／写} (db.north -| d3.south);
+\end{tikzpicture}
+\end{document}

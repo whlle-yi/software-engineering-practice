@@ -1,0 +1,46 @@
+% 图 8-3  M6 课表查询与通知 · 接口关系图
+% 依据：详设 8.8 接口；pretty-charts T2 报告级，business 色板，四层带版式
+\documentclass[border=8pt,10pt]{standalone}
+\input{../flow/tikz/preamble.tex}
+\input{../flow/tikz/flowchart-styles.tex}
+\input{../flow/tikz/bizmode.tex}
+\input{ifcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---- 上层：调用方 ----
+  \node[iface up] (u1) at (-4.25, 0.00) {表示层 · 课表查询\\[1pt]
+      {\small GET /api/query/*}};
+  \node[iface up] (u2) at (0.00, 0.00) {表示层 · 导出下载\\[1pt]
+      {\small GET /api/query/export}};
+  \node[iface up] (u3) at (4.25, 0.00) {M5 调课模块\\[1pt]
+      {\small notify\_change(affected)}};
+
+  % ---- 本模块 ----
+  \node[iface self] (m) at (0.00, -2.55) {M6 课表查询与通知（QUERY）\\[1pt]
+      {\small 视图渲染 · 导出 · 变更触达（全链路只读）}};
+
+  % ---- 下层：子程序／被调模块 ----
+  \node[iface down wide] (d1) at (0.00, -5.05) {M8 数据访问与审计\\[1pt]
+      {\small 只读四表，不写审计}};
+
+  % ---- 关联数据结构 ----
+  \node[iface data] (db) at (0, -7.15) {只读：schedule\_record、teaching\_task、student、class\_info\\
+      查询链路不产生写入（导出文件由表示层落盘）};
+
+  % ---- 层名 ----
+  \node[iface band, rotate=90] at (-6.62, 0.00) {上层};
+  \node[iface band, rotate=90] at (-6.62, -2.55) {本模块};
+  \node[iface band, rotate=90] at (-6.62, -5.05) {下层};
+  \node[iface band, rotate=90] at (-6.62, -7.15) {数据结构};
+
+  % ---- 连线 ----
+  \draw[iface call] (u1.south) -- node[iface tag, left=2pt]{HTTPS} (m.north -| u1.south);
+  \draw[iface call] (u2.south) -- node[iface tag, right=2pt]{HTTPS} (m.north -| u2.south);
+  \draw[iface call] (u3.south) -- node[iface tag, right=2pt]{进程内调用} (m.north -| u3.south);
+  \draw[iface call] (m.south -| d1.north) -- node[iface tag, right=2pt]{只读} (d1.north);
+  \draw[iface dataflow] (d1.south) -- node[iface tag, right=2pt]{只读} (db.north -| d1.south);
+\end{tikzpicture}
+\end{document}
