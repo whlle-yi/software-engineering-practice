@@ -26,6 +26,7 @@ DAY_SLOTS = list(range(1, 6))       # 周一~周五
 # 每日 12 节分三时段（无第 9 节）：上午 1-4、下午 5-8、晚上 10-12
 SEGMENTS = [("上午", [1, 2, 3, 4]), ("下午", [5, 6, 7, 8]), ("晚上", [10, 11, 12])]
 PERIOD_SLOTS = [p for _n, ps in SEGMENTS for p in ps]   # [1..8, 10, 11, 12] 共 11 节
+SEG_INDEX = {p: i for i, (_n, ps) in enumerate(SEGMENTS) for p in ps}   # 节 → 时段序号
 
 
 def block_starts(length):
@@ -145,8 +146,56 @@ def hard_conflicts(sol: Solution, model: Model, affected=None):
     return conflicts
 
 
+# 课表形态软目标（内置项，保证输出"像真课表"）：周内均衡、每日节次上限、晚间回避。
+# 权重固定为默认值，每日上限可经软约束 max_daily 规则的参数覆盖（详设 6.6(1)）。
+DAILY_CAP = 6
+SHAPE_W = {"balance": 0.6, "cap": 3.0, "evening": 1.5}
+
+
+def _class_totals(model: Model):
+    """各班全周总节数（学时展开后恒定，用于求日均值）。"""
+    totals = {}
+    for b in model.blocks:
+        totals[b["klass"]] = totals.get(b["klass"], 0) + b["len"]
+    return totals
+
+
+def _loads_from_assign(assign, model: Model):
+    """(班级, 星期, 时段) -> 已排节数；时段 0=上午 1=下午 2=晚上（块不跨时段）。"""
+    loads = {}
+    for bkey, (d, p0, _rid) in assign.items():
+        b = model.block_by_key[bkey]
+        seg = SEG_INDEX.get(p0, 0)
+        loads[(b["klass"], d, seg)] = loads.get((b["klass"], d, seg), 0) + b["len"]
+    return loads
+
+
+def shape_score(assign, model: Model, cap=DAILY_CAP):
+    """课表形态计分（内置软目标）：
+    ① 半日均衡——各班在每个"星期×上/下午"格上的节数对期望值的方差取负（避免课程全挤在上午、
+       周四五空着）；② 每日节次上限——超出逐节罚；③ 晚间回避——第 10 节起逐节罚。"""
+    loads = _loads_from_assign(assign, model)
+    totals = _class_totals(model)
+    score = 0.0
+    for kls, total in totals.items():
+        avg = total / (len(DAY_SLOTS) * 2)          # 期望：摊到 5 天 × 上/下午 10 个格子
+        for d in DAY_SLOTS:
+            day_load = 0
+            for seg in (0, 1):
+                v = loads.get((kls, d, seg), 0)
+                day_load += v
+                score -= SHAPE_W["balance"] * (v - avg) ** 2
+            if day_load > cap:
+                score -= SHAPE_W["cap"] * (day_load - cap)
+    evening = 0
+    for bkey, (_d, p0, _rid) in assign.items():
+        L = model.block_by_key[bkey]["len"]
+        evening += sum(1 for p in range(p0, p0 + L) if p >= 10)
+    return score - SHAPE_W["evening"] * evening
+
+
 def soft_score(sol: Solution, model: Model, prefs_by_teacher, soft_rules):
-    """软约束加权得分 F=Σ w_i·s_i（详设 6.6(1)），按块起始节计分。"""
+    """软约束加权得分 F=Σ w_i·s_i（详设 6.6(1)）：教师偏好 + 课表形态内置项。"""
     score = 0.0
     for bkey, (d, p0, rid) in sol.assign.items():
         b = model.block_by_key[bkey]
@@ -158,11 +207,24 @@ def soft_score(sol: Solution, model: Model, prefs_by_teacher, soft_rules):
                 score -= pref.get("weight", 2)
             elif pref["type"] == "consecutive" and p0 in (1, 3, 5, 10):
                 score += pref.get("weight", 1)
-    for rule in soft_rules:
-        w = rule.get("weight", 2)
+    cap = DAILY_CAP
+    for rule in soft_rules or []:
         if rule.get("key") == "max_daily":
-            pass  # 每日节次上限在邻域生成时约束，计分不重复
-    return score
+            raw = rule.get("params") if rule.get("params") is not None else rule.get("param")
+            if isinstance(raw, dict):                       # {"cap": 6} 或 {"value": 6}
+                raw = raw.get("cap", raw.get("value", raw.get("max")))
+            elif isinstance(raw, str):
+                try:
+                    raw = json.loads(raw)
+                except json.JSONDecodeError:
+                    pass
+                if isinstance(raw, dict):
+                    raw = raw.get("cap", raw.get("value", raw.get("max")))
+            try:
+                cap = int(raw) if raw is not None else DAILY_CAP
+            except (TypeError, ValueError):
+                cap = DAILY_CAP
+    return score + shape_score(sol.assign, model, cap)
 
 
 def fitness(sol, model, prefs_by_teacher, soft_rules):
@@ -184,6 +246,8 @@ def greedy_construct(model: Model, prefs_by_teacher):
     class_busy = set(model.fixed_busy["class"])
     task_days = {}                                 # task_id -> set(已用天)：同任务块不排同天
     budget = [200]                                 # 回溯预算（次）
+    totals = _class_totals(model)                  # 各班全周总节数
+    loads = {}                                     # (班级, 星期) -> 已放节数：形态计分用
 
     def place(idx):
         if idx >= len(order):
@@ -210,6 +274,15 @@ def greedy_construct(model: Model, prefs_by_teacher):
                             gain += pref.get("weight", 2)
                         elif pref["type"] == "avoid" and pref.get("day") == d:
                             gain -= pref.get("weight", 2)
+                    # 形态收益：往更空的"星期×上/下午"格摊、避免逼近每日上限、尽量不排晚上
+                    seg = SEG_INDEX.get(p0, 0)
+                    ld = loads.get((kls, d, seg), 0)
+                    day_ld = loads.get((kls, d, 0), 0) + loads.get((kls, d, 1), 0) + loads.get((kls, d, 2), 0)
+                    avg = totals.get(kls, 0) / (len(DAY_SLOTS) * 2)
+                    gain -= SHAPE_W["balance"] * ((ld + L - avg) ** 2 - (ld - avg) ** 2)
+                    if day_ld + L > DAILY_CAP:
+                        gain -= SHAPE_W["cap"] * (day_ld + L - DAILY_CAP)
+                    gain -= SHAPE_W["evening"] * sum(1 for p in ps if p >= 10)
                     candidates.append((gain, d, p0, rid))
         candidates.sort(key=lambda x: -x[0])
         for cand_i, (_g, d, p0, rid) in enumerate(candidates):
@@ -220,6 +293,8 @@ def greedy_construct(model: Model, prefs_by_teacher):
             ps = range(p0, p0 + L)
             assign[b["key"]] = (d, p0, rid)
             task_days.setdefault(tid, set()).add(d)
+            lkey = (kls, d, SEG_INDEX.get(p0, 0))
+            loads[lkey] = loads.get(lkey, 0) + L
             for p in ps:
                 occupied.add((d, p, rid))
                 teacher_busy.add((d, p, tch))
@@ -228,6 +303,7 @@ def greedy_construct(model: Model, prefs_by_teacher):
                 return True
             del assign[b["key"]]
             task_days[tid].discard(d)
+            loads[lkey] -= L
             for p in ps:
                 occupied.discard((d, p, rid))
                 teacher_busy.discard((d, p, tch))
