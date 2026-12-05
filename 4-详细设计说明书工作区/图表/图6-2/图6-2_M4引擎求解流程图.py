@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""图 6-1 M4 自动排课引擎求解流程图（详细设计说明书 6.7 流程逻辑）。
+"""图 6-2 M4 自动排课引擎求解流程图（详细设计说明书 6.7 流程逻辑）。
 TD 主轴：约束建模→贪心构造初始解→启发式优化（遗传/退火）→冲突检测→输出；
 异常出口：不可行报告（左）、防御性回退（右）。配色 business；600dpi PNG。"""
 import json
@@ -135,6 +135,6 @@ label(82.2, 41, "回退后继续寻优", color=ACCENT, fs=9)
 
 fig.subplots_adjust(left=0.01, right=0.99, top=0.995, bottom=0.005)
 stem = "M4引擎求解流程图_20261205"
-fig.savefig(HERE / ("图6-1_" + stem + ".png"), dpi=600)
+fig.savefig(HERE / ("图6-2_" + stem + ".png"), dpi=600)
 plt.close(fig)
 print("PNG 已输出")

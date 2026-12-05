@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""图 9-1 M7 PiAgent 函数调用处理流程图（详细设计说明书 9.7 流程逻辑）。
+"""图 9-2 M7 PiAgent 函数调用处理流程图（详细设计说明书 9.7 流程逻辑）。
 TD：鉴权→LLM 调用→校验→写操作确认/查询回答；异常出口：越权/超时降级/校验失败。
 配色 business；600dpi PNG。"""
 import json
@@ -133,6 +133,6 @@ arrow((84, 18), (84, 13.25))
 
 fig.subplots_adjust(left=0.01, right=0.99, top=0.995, bottom=0.005)
 stem = "M7PiAgent处理流程图_20261205"
-fig.savefig(HERE / ("图9-1_" + stem + ".png"), dpi=600)
+fig.savefig(HERE / ("图9-2_" + stem + ".png"), dpi=600)
 plt.close(fig)
 print("PNG 已输出")
