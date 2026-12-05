@@ -1,0 +1,36 @@
+% 图 5-2  M3 排课约束配置 · 约束录入与校验流程图
+% 依据：详设 5.2 / 5.6 / 5.7；校验在写入前完成，停用只置状态位、不删记录
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  \node[pc start]                (s)  {开始};
+  \node[pc io,      below=of s]  (i1) {新增约束／接收 M7 偏好};
+  \node[pc process, below=of i1] (p1) {合法性校验：占用型时空交集};
+  \node[pc decision,below=of p1] (d1) {存在冲突？};
+  \node[pc key,     below=of d1] (p2) {按状态保存（草稿／启用／停用）};
+  \node[pc process, below=of p2] (p3) {启停维护：只置状态位，不删记录};
+  \node[pc io,      below=of p3] (p4) {学期切换：输出有效约束集（供 M4）};
+  \node[pc start,   below=of p4] (t)  {结束};
+
+  \node[pc alarm, right=of d1] (e1) {返回冲突条目与原因};
+
+  \draw[pc flow] (s)  -- (i1);
+  \draw[pc flow] (i1) -- (p1);
+  \draw[pc flow] (p1) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{否} (p2);
+  \draw[pc flow] (p2) -- (p3);
+  \draw[pc flow] (p3) -- (p4);
+  \draw[pc flow] (p4) -- (t);
+
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above]{是} (e1.west);
+
+\end{tikzpicture}
+\end{document}

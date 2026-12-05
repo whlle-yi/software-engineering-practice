@@ -1,0 +1,46 @@
+% 图 3-2  M1 用户与权限管理 · 认证鉴权流程图
+% 依据：详设 3.6 / 3.7 / 3.8；pretty-charts T2 报告级，business 色板，TD 单主轴 + 右侧异常车道
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  % ---- 主轴（认证 → 鉴权）----
+  \node[pc start]                (s)  {开始};
+  \node[pc io,      below=of s]  (i1) {登录请求（登录名＋口令）};
+  \node[pc process, below=of i1] (p1) {口令校验（bcrypt 加盐慢散列）};
+  \node[pc decision,below=of p1] (d1) {口令一致？};
+  \node[pc key,     below=of d1] (p2) {签发会话令牌};
+  \node[pc decision,below=of p2] (d2) {令牌有效？};
+  \node[pc decision,below=of d2] (d3) {授权表命中？};
+  \node[pc key,     below=of d3] (p3) {放行至业务模块};
+  \node[pc start,   below=of p3] (t)  {结束};
+
+  % ---- 右侧异常车道（原因码出口）----
+  \node[pc alarm, right=of d1] (e1) {拒绝登录（认证失败）};
+  \node[pc alarm, right=of d2] (e2) {返回会话过期码};
+  \node[pc alarm, right=of d3] (e3) {返回越权码并记审计};
+
+  % ---- 主轴连线 ----
+  \draw[pc flow] (s)  -- (i1);
+  \draw[pc flow] (i1) -- (p1);
+  \draw[pc flow] (p1) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{是} (p2);
+  \draw[pc flow] (p2) -- (d2);
+  \draw[pc flow] (d2) -- node[pc branch, right=3pt]{是} (d3);
+  \draw[pc flow] (d3) -- node[pc branch, right=3pt]{是} (p3);
+  \draw[pc flow] (p3) -- (t);
+
+  % ---- 异常分支（橙色，标条件）----
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above, pos=0.5]{否} (e1.west);
+  \draw[pc alarm flow] (d2.east) -- node[pc branch, above, pos=0.5]{否} (e2.west);
+  \draw[pc alarm flow] (d3.east) -- node[pc branch, above, pos=0.5]{否} (e3.west);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,43 @@
+% 图 7-2  M5 调课申请与审核 · 状态转移图（与表 7-1 同源）
+% 依据：详设 7.6 / 7.7 / 7.12；核心约束是「审核通过」与「课表已变更」同事务
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[every node/.append style={font=\normalsize}]
+
+  \tikzset{
+    pc state/.style={draw=pcBiz, fill=white, rounded corners=5pt,
+                     minimum width=4.0cm, minimum height=1.2cm,
+                     text=pcBizText, align=center},
+    pc final/.style={pc state, double, double distance=2pt},
+    pc init/.style={circle, fill=pcBizText, inner sep=0pt, minimum size=3.5mm},
+  }
+
+  % 状态
+  \node[pc init]  (init) at (-4.2, 0)   {};
+  \node[pc state] (st)   at (0, 0)      {待审核};
+  \node[pc final] (ok)   at (0, -3.2)   {通过（终态）};
+  \node[pc final] (rj)   at (6.0, -3.2) {退回（终态）};
+
+  % 提交 → 待审核
+  \draw[pc flow] (init) -- node[pc branch, above]{提交申请} (st.west);
+
+  % 待审核 → 通过（主轴向下）
+  \draw[pc flow] (st.south) -- node[pc branch, right=3pt]{审核通过且重排成功} (ok.north);
+
+  % 待审核 → 退回（右折一次，再下）
+  \draw[pc flow] (st.east) -- node[pc branch, above]{审核退回} (6.0, 0) |- (rj.north);
+
+  % 失败自环：审核通过但重排不可行 → 事务回滚，状态不变
+  \draw[pc iter] (st.north west) to[out=115, in=65, looseness=2.6] (st.north east);
+  \node[pc branch, above, align=center, inner sep=3pt]
+        at (0, 1.45) {审核通过但重排不可行：\\事务整体回滚，状态不变};
+
+\end{tikzpicture}
+\end{document}

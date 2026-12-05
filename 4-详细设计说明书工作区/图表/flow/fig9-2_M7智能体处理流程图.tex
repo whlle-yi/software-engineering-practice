@@ -1,0 +1,59 @@
+% 图 9-2  M7 PiAgent 智能体 · 指令处理流程图（替代原 matplotlib 版，结构不变）
+% 依据：详设 9.6 / 9.7；三个异常出口（越权／超时降级／校验失败）与写查分流
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  % ---- 主轴 ----
+  \node[pc start]                (s)  {开始};
+  \node[pc io,      below=of s]  (i1) {接收登录用户自然语言指令};
+  \node[pc process, below=of i1] (p1) {权限校验（经 M1）与角色白名单裁剪};
+  \node[pc decision,below=of p1] (d1) {白名单内？};
+  \node[pc key,     below=of d1] (p2) {调用外部大模型 API（意图／参数）};
+  \node[pc decision,below=of p2] (d2) {30 秒内返回？};
+  \node[pc process, below=of d2] (p3) {结构化校验工具调用参数};
+  \node[pc decision,below=of p3] (d3) {校验通过？};
+  \node[pc decision,below=of d3] (d4) {是写操作？};
+  \node[pc process, below=of d4] (p4) {生成待确认项（待管理员确认）};
+  \node[pc key,     below=of p4] (p6) {经 M8 落库并返回结果};
+  \node[pc start,   below=of p6] (t)  {结束};
+
+  % ---- 右侧：异常出口 与 查询分支 ----
+  \node[pc alarm, right=of d1] (e1) {越权：拒绝并留痕};
+  \node[pc alarm, right=of d2] (e2) {降级停用并明确提示};
+  \node[pc alarm, right=of d3] (e3) {提示重述或修正后重试};
+  \node[pc process, right=of d4] (p5) {调用查询类白名单工具};
+  \node[pc process, below=5mm of p5] (p7) {组织自然语言回答返回};
+
+  % ---- 主轴连线 ----
+  \draw[pc flow] (s)  -- (i1);
+  \draw[pc flow] (i1) -- (p1);
+  \draw[pc flow] (p1) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{是} (p2);
+  \draw[pc flow] (p2) -- (d2);
+  \draw[pc flow] (d2) -- node[pc branch, right=3pt]{是} (p3);
+  \draw[pc flow] (p3) -- (d3);
+  \draw[pc flow] (d3) -- node[pc branch, right=3pt]{是} (d4);
+  \draw[pc flow] (d4) -- node[pc branch, right=3pt]{是} (p4);
+  \draw[pc flow] (p4) -- (p6);
+  \draw[pc flow] (p6) -- (t);
+
+  % ---- 异常分支 ----
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above]{否} (e1.west);
+  \draw[pc alarm flow] (d2.east) -- node[pc branch, above]{否} (e2.west);
+  \draw[pc alarm flow] (d3.east) -- node[pc branch, above]{否} (e3.west);
+
+  % ---- 查询分支：回接主轴末端 ----
+  \draw[pc flow] (d4.east) -- node[pc branch, above]{否} (p5.west);
+  \draw[pc flow] (p5) -- (p7);
+  \draw[pc flow] (p7.south) |- (t.east);
+
+\end{tikzpicture}
+\end{document}

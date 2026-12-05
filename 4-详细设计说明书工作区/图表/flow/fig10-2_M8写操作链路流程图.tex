@@ -1,0 +1,38 @@
+% 图 10-2  M8 数据访问与审计 · 写操作链路流程图
+% 依据：详设 10.6 / 10.7；审计与业务同事务，异常整体回滚
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  \node[pc start]                (s)  {开始};
+  \node[pc io,      below=of s]  (i1) {接收写操作请求（表／主键／数据）};
+  \node[pc key,     below=of i1] (p1) {开启事务（服务层声明边界）};
+  \node[pc process, below=of p1] (p2) {执行仓储 SQL（表级仓储类）};
+  \node[pc process, below=of p2] (p3) {审计写入（与业务同事务）};
+  \node[pc decision,below=of p3] (d1) {执行异常？};
+  \node[pc key,     below=of d1] (p4) {提交事务};
+  \node[pc io,      below=of p4] (i2) {返回结果码与新主键};
+  \node[pc start,   below=of i2] (t)  {结束};
+
+  \node[pc alarm, right=of d1] (e1) {整体回滚（业务与审计一并撤销）};
+
+  \draw[pc flow] (s)  -- (i1);
+  \draw[pc flow] (i1) -- (p1);
+  \draw[pc flow] (p1) -- (p2);
+  \draw[pc flow] (p2) -- (p3);
+  \draw[pc flow] (p3) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{否} (p4);
+  \draw[pc flow] (p4) -- (i2);
+  \draw[pc flow] (i2) -- (t);
+
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above]{是} (e1.west);
+
+\end{tikzpicture}
+\end{document}

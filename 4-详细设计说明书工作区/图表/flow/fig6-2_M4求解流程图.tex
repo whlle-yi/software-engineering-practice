@@ -1,0 +1,52 @@
+% 图 6-2  M4 自动排课引擎 · 求解流程图（替代原 matplotlib 版，结构不变）
+% 依据：详设 6.6 / 6.7；实心框=两阶段核心步骤，灰虚线=迭代与回退回路，橙色=不可行与防御回退出口
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  \node[pc start]                (s)  {开始};
+  \node[pc process, below=of s]  (p1) {读取约束集与基础数据};
+  \node[pc key,     below=of p1] (p2) {约束建模：学时→连排块（2／3 节）};
+  \node[pc key,     below=of p2] (p3) {贪心＋回溯构造初始解（块长降序）};
+  \node[pc decision,below=of p3] (d1) {构造成功？};
+  \node[pc key,     below=of d1] (p4) {软约束寻优（GA／SA，策略可配置）};
+  \node[pc decision,below=of p4] (d2) {达迭代上限或收敛？};
+  \node[pc process, below=of d2] (p5) {冲突检测（五类硬约束全量扫描）};
+  \node[pc decision,below=of p5] (d3) {硬冲突为零？};
+  \node[pc io,      below=of d3] (p6) {输出课表解与优化报告};
+  \node[pc start,   below=of p6] (t)  {结束};
+
+  \node[pc alarm, right=of d1] (e1) {报告不可行（冲突约束提示）};
+  \node[pc alarm, right=of d3] (e2) {记录冲突并回退本轮改动};
+
+  % 主轴
+  \draw[pc flow] (s)  -- (p1);
+  \draw[pc flow] (p1) -- (p2);
+  \draw[pc flow] (p2) -- (p3);
+  \draw[pc flow] (p3) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{是} (p4);
+  \draw[pc flow] (p4) -- (d2);
+  \draw[pc flow] (d2) -- node[pc branch, right=3pt]{是} (p5);
+  \draw[pc flow] (p5) -- (d3);
+  \draw[pc flow] (d3) -- node[pc branch, right=3pt]{是} (p6);
+  \draw[pc flow] (p6) -- (t);
+
+  % 不可行出口
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above]{否} (e1.west);
+
+  % 迭代回路（左侧，虚线；不横穿节点）
+  \draw[pc iter] (d2.west) -- node[pc branch, above, pos=0.5]{否} ++(-1.1,0) |- (p4.west);
+
+  % 防御回退出口与回流（右侧，虚线）
+  \draw[pc alarm flow] (d3.east) -- node[pc branch, above]{否} (e2.west);
+  \draw[pc iter] (e2.north) -- (e2.north |- p4.east) -- node[pc branch, above]{回退后继续寻优} (p4.east);
+
+\end{tikzpicture}
+\end{document}

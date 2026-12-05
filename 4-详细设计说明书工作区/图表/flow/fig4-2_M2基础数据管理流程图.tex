@@ -1,0 +1,36 @@
+% 图 4-2  M2 基础数据管理 · 教学计划导入流程图
+% 依据：详设 4.2 / 4.6 / 4.7；表单维护与文件导入共用同一校验与事务路径（正文说明，不另画分支）
+\documentclass[border=8pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\input{tikz/flowcommon.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 1.7cm, every node/.append style={font=\normalsize}]
+
+  \node[pc start]                (s)  {开始};
+  \node[pc io,      below=of s]  (i1) {上传教学计划文件（Excel／CSV）};
+  \node[pc process, below=of i1] (p1) {解析：编码识别与表头映射};
+  \node[pc process, below=of p1] (p2) {逐行构造记录、校验与查重};
+  \node[pc decision,below=of p2] (d1) {全部行合格？};
+  \node[pc key,     below=of d1] (p3) {单事务入库（七张表）};
+  \node[pc process, below=of p3] (p4) {生成导入结果报告};
+  \node[pc start,   below=of p4] (t)  {结束};
+
+  \node[pc alarm, right=of d1] (e1) {整文件回滚并汇总错误明细};
+
+  \draw[pc flow] (s)  -- (i1);
+  \draw[pc flow] (i1) -- (p1);
+  \draw[pc flow] (p1) -- (p2);
+  \draw[pc flow] (p2) -- (d1);
+  \draw[pc flow] (d1) -- node[pc branch, right=3pt]{是} (p3);
+  \draw[pc flow] (p3) -- (p4);
+  \draw[pc flow] (p4) -- (t);
+
+  \draw[pc alarm flow] (d1.east) -- node[pc branch, above]{否} (e1.west);
+
+\end{tikzpicture}
+\end{document}

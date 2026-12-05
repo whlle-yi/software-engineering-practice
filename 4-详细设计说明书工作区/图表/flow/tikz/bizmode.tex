@@ -1,0 +1,46 @@
+% ============================================================
+% 本项目（详细设计说明书）T2 报告级流程图模式：business 色板
+% 依据 pretty-charts：references/common.md「取色与配色」+ references/tools/tex.md
+% 用法（顺序固定）：
+%   \input{tikz/preamble.tex}
+%   \input{tikz/flowchart-styles.tex}
+%   \input{tikz/bizmode.tex}
+%   \pcBizMode
+% 说明：TikZ 资产只有论文版/演示版两种模式，business 档在本项目内覆盖，
+%       不改技能仓库文件（common.md「字体与文字」§5 的同一原则）。
+% 字体由各图文档自行声明：中文 SimHei（与已插入的 IPO 图一致）+ 西文 Times New Roman
+% ============================================================
+
+% ---- business 色板 token（= palettes/business.json）----
+\definecolor{pcBiz}{HTML}{4E79A7}        % primary
+\definecolor{pcBizAccent}{HTML}{F28E2B}  % accent（异常/降级出口）
+\definecolor{pcBizNeutral}{HTML}{BAB0AC} % neutral（次要、参照）
+\definecolor{pcBizText}{HTML}{333333}    % text.label
+\definecolor{pcBizTick}{HTML}{4D4D4D}    % text.tick
+\definecolor{pcBizGrid}{HTML}{D9D9D9}    % grid
+\definecolor{pcBizAxis}{HTML}{D0D0D0}    % axis
+
+% ---- 模式宏：重定义 flowchart-styles 的模式变量 ----
+\newcommand{\pcBizMode}{%
+  \def\pcNodeLine{pcBiz!80}\def\pcNodeFill{white}\def\pcNodeText{pcBizText}%
+  \def\pcKeyFill{pcBiz}\def\pcKeyLine{pcBiz}\def\pcKeyText{white}%
+  \def\pcKeyWidth{0.8pt}%
+  \def\pcSubLine{pcBiz!35}\def\pcSubText{pcBizTick}%
+  \def\pcArrow{pcBizText}\def\pcLabel{pcBizText}%
+  \def\pcNodeFont{\small}\def\pcFlowWidth{0.7pt}\def\pcStealth{2.4mm}}
+
+% ---- 追加样式：异常出口、关键路径连线、迭代/回流、起始标记 ----
+\tikzset{
+  % 异常/降级出口：橙色描边（与语义→颜色映射一致，见 chart-plan.md）
+  pc alarm/.style={pc process, draw=pcBizAccent, text=pcBizText},
+  pc alarm flow/.style={-{Stealth[length=\pcStealth]}, line width=\pcFlowWidth, draw=pcBizAccent},
+  % 关键路径连线（两阶段核心步骤之间）加粗主色
+  pc keyflow/.style={-{Stealth[length=\pcStealth]}, line width=1.0pt, draw=pcBiz},
+  % 迭代/回退回路：虚线
+  pc iter/.style={-{Stealth[length=\pcStealth]}, line width=\pcFlowWidth, draw=pcBizText, dashed},
+  % 次要说明块：中性灰
+  pc note/.style={draw=pcBizNeutral, fill=white, rounded corners=1.5pt, inner sep=5pt,
+                  font=\footnotesize, text=pcBizTick, align=center},
+  % 分支标签（白底压线，9pt 下限）
+  pc branch/.style={font=\small, text=pcBizText, fill=white, inner sep=1.5pt},
+}
