@@ -1,0 +1,110 @@
+% 图 2-1  被测软件功能—输入—输出总览
+% 依据：测试计划 2.1；模板 2.1「提供一份图表，逐项说明被测软件的功能、输入和输出等质量指标」
+% pretty-charts（T2 报告级 / business 色板）：三分栏（输入／功能／输出）+ 底部可度量指标带
+\documentclass[border=6pt,10pt]{standalone}
+\input{tikz/preamble.tex}
+\input{tikz/flowchart-styles.tex}
+\input{tikz/bizmode.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\tikzset{
+  io head/.style={font=\small\bfseries, text=pcBizTick, align=center},
+  io node/.style={draw=pcBiz!70, fill=white, rounded corners=2pt, align=center,
+                  font=\normalsize, text=pcBizText, inner sep=3pt,
+                  text width=3.26cm, minimum height=0.87cm, line width=0.5pt},
+  io layer/.style={draw=pcBiz!45, fill=pcBiz!8, rounded corners=2pt, align=center,
+                   font=\small, text=pcBizText, inner sep=3pt,
+                   minimum width=6.05cm, minimum height=0.60cm, line width=0.5pt},
+  io role/.style={draw=pcBizNeutral, fill=pcBiz!6, rounded corners=2pt, align=center,
+                  font=\small, text=pcBizText, inner sep=3pt,
+                  minimum width=1.80cm, minimum height=0.50cm, line width=0.5pt},
+  io mod/.style={draw=pcBiz, fill=pcBiz, rounded corners=2pt, align=center,
+                 font=\normalsize, text=white, inner sep=2pt,
+                 minimum width=1.52cm, minimum height=0.88cm, line width=0.7pt},
+  io svc/.style={draw=pcBizNeutral, fill=white, dashed, rounded corners=2pt, align=center,
+                 font=\normalsize, text=pcBizText, inner sep=2pt,
+                 text width=1.30cm, minimum height=0.88cm, line width=0.6pt},
+  io metric/.style={draw=pcBizGrid, fill=pcBiz!6, rounded corners=2pt, align=center,
+                    font=\small, text=pcBizTick, inner sep=4pt,
+                    text width=12.60cm, line width=0.5pt},
+  io flow/.style={-{Stealth[length=1.9mm]}, line width=0.6pt, draw=pcBizText},
+  io join/.style={line width=0.6pt, draw=pcBizNeutral},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============ 列标题 ============
+  \node[io head] at (-5.30, 1.88) {输入（4 类）};
+  \node[io head] at ( 0.00, 1.88) {被测功能（7 个业务模块 ＋ 1 个公共服务）};
+  \node[io head] at ( 5.30, 1.88) {输出（4 类）};
+
+  % ============ 输入 ============
+  \node[io node] (i1) at (-5.30, -0.42) {教学计划导入\\[1pt]{\small Excel／CSV 文件}};
+  \node[io node] (i2) at (-5.30, -1.49) {约束与偏好配置\\[1pt]{\small 硬／软约束、权重}};
+  \node[io node] (i3) at (-5.30, -2.56) {调课申请\\[1pt]{\small 教师提交、管理员审核}};
+  \node[io node] (i4) at (-5.30, -3.63) {自然语言指令\\[1pt]{\small PiAgent 对话输入}};
+
+  % ============ 输出 ============
+  \node[io node] (o1) at ( 5.30, -0.42) {课表四视图\\[1pt]{\small 按角色分四视图}};
+  \node[io node] (o2) at ( 5.30, -1.49) {排课与冲突报告\\[1pt]{\small 硬冲突、不可行说明}};
+  \node[io node] (o3) at ( 5.30, -2.56) {审核与变更通知\\[1pt]{\small 含审计日志}};
+  \node[io node] (o4) at ( 5.30, -3.63) {回答与待确认项\\[1pt]{\small 工具结果、偏好草稿}};
+
+  % ============ 中列：角色 → 表示层 → 模块 ============
+  \node[io role] (r1) at (-2.00, 1.35) {教务管理员};
+  \node[io role] (r2) at ( 0.00, 1.35) {任课教师};
+  \node[io role] (r3) at ( 2.00, 1.35) {学生};
+
+  \node[io layer] (web) at (0.00, 0.12) {Web 表示层（页面操作 ＋ REST 接口）};
+
+  \node[io mod] (m1) at (-2.40, -1.10) {M1\\[1pt]{\small 用户权限}};
+  \node[io mod] (m2) at (-0.80, -1.10) {M2\\[1pt]{\small 基础数据}};
+  \node[io mod] (m3) at ( 0.80, -1.10) {M3\\[1pt]{\small 约束配置}};
+  \node[io mod] (m4) at ( 2.40, -1.10) {M4\\[1pt]{\small 排课引擎}};
+
+  \node[io mod] (m5) at (-2.40, -2.42) {M5\\[1pt]{\small 调课审核}};
+  \node[io mod] (m6) at (-0.80, -2.42) {M6\\[1pt]{\small 查询通知}};
+  \node[io mod] (m7) at ( 0.80, -2.42) {M7\\[1pt]{\small PiAgent}};
+  \node[io svc] (m8) at ( 2.40, -2.42) {M8\\[1pt]{\small 数据审计}};
+
+  % ---- 角色 → 表示层 ----
+  \foreach \r in {r1,r2,r3} {
+    \draw[io join] (\r.south) -- ++(0,-0.27);
+  }
+  \draw[io join] (-2.00,0.83) -- (2.00,0.83);
+  \draw[io flow] (0,0.83) -- (web.north);
+
+  % ---- 表示层 → 模块区 ----
+  \draw[io flow] (0,-0.19) -- (0,-0.42);
+  \draw[io join] (-2.40,-0.42) -- (2.19,-0.42);
+  \foreach \m in {m1,m2,m3,m4} {
+    \draw[io flow] (\m.north) ++(0,0.22) -- (\m.north);
+  }
+
+  % ---- 输入 → 模块区（汇流后单箭头进入）----
+  \foreach \i in {i1,i2,i3,i4} {
+    \draw[io join] (\i.east) -- ++(0.145,0);
+  }
+  \draw[io join] (-3.42,-0.42) -- (-3.42,-3.63);
+  \draw[io flow] (-3.42,-2.13) -- (-3.16,-2.13);
+
+  % ---- 模块区 → 输出（汇流后单箭头引出，再分到四项）----
+  \draw[io flow] (3.16,-2.13) -- (3.42,-2.13);
+  \draw[io join] (3.42,-0.42) -- (3.42,-3.63);
+  \foreach \o/\y in {o1/-0.42, o2/-1.49, o3/-2.56, o4/-3.63} {
+    \draw[io join] (3.42,\y) -- (\o.west);
+  }
+
+  % ============ 底部：可度量质量指标 ============
+  \node[io metric] at (0.00, -5.25) {可度量指标（T3／T4／T6 验证）\\[1pt]
+    导入 $\leq$30\,s｜求解 $\leq$5\,min｜重排 $\leq$1\,min｜页面 $\leq$2\,s｜首字 $\leq$5\,s\\[1pt]
+    越权 100\,\% 拒绝并留痕｜服务故障 10\,min 自恢复｜数据 30\,min 按学期恢复};
+
+\end{tikzpicture}
+\end{document}
