@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 HERE = Path(__file__).resolve().parent
-SKILL_ROOT = Path(r"C:\Users\32530\.zcode\skills\pretty-charts")
+SKILL_ROOT = Path.home() / ".zcode" / "skills" / "pretty-charts"
 PALETTE = json.loads((SKILL_ROOT / "references/assets/palettes/business.json").read_text(encoding="utf-8"))
 
 C_SYS = PALETTE["primary"]        # 中心系统边框

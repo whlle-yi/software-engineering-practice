@@ -4,7 +4,7 @@
 对应文档模块划分：M1 用户与权限 / M2 基础数据 / M3 约束配置 / M4 排课引擎 / M5 调课闭环 / M6 查询通知 / M7 PiAgent / M8 数据访问与审计（backend/ 每模块一个文件）。
 
 ## 启动
-1. 数据库：MySQL 8 已安装于 `D:\mysql-8\mysql-8.0.28-winx64`（本机）。建库脚本 `db\schema.sql`（已执行：库 course_scheduling、账号 course/course123）。未装 MySQL 的机器：`set PROTOTYPE_DB=sqlite:///prototype.db` 回退 SQLite。
+1. 数据库：MySQL 8（本机装在非默认目录，连接串由 `.env` 覆盖）。建库脚本 `db\schema.sql`（已执行：库 course_scheduling、账号 course/course123）。未装 MySQL 的机器：`set PROTOTYPE_DB=sqlite:///prototype.db` 回退 SQLite。
 2. 依赖：`pip install -r requirements.txt`（本机 pip.ini 配置了代理，需加 `--proxy ""`）。
 3. 初始化与启动：
    - `cd backend && python -c "import app; from models import db; from app import app; app.app_context().__enter__(); db.create_all()"`（首次建表）

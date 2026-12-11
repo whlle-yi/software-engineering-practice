@@ -10,6 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
+from pathlib import Path
 
 NAVY, STEP, RED = "#001F5F", "#DEEBF7", "#D34F4F"
 BG, LINE, TEXT, EXC = "#F5F8FC", "#CED4E0", "#121212", "#FAE7E7"
@@ -127,7 +128,7 @@ elbow([(S + W / 2, 5), (U - W / 2, 5)])                       # 推送→学生�
 elbow([(S - W / 2, 5), (A + W / 2, 5)])                       # 更新→办结留痕
 
 fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
-OUT = r"D:\AAA-课程\软件工程实践\3-概要设计说明书工作区\图表\图2-1\图2-1_处理流程图泳道图_20261205.png"
+OUT = str(Path(__file__).resolve().parent / "图2-1_处理流程图泳道图_20261205.png")
 fig.savefig(OUT, dpi=600)
 plt.close(fig)
 print("已输出:", OUT)

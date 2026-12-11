@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-SKILL_ROOT = Path(r"C:/Users/32530/.zcode/skills/pretty-charts")
+SKILL_ROOT = Path.home() / ".zcode" / "skills" / "pretty-charts"
 plt.style.use(SKILL_ROOT / "references" / "assets" / "matplotlib" / "business.mplstyle")
 PAL = json.loads((SKILL_ROOT / "references" / "assets" / "palettes" / "business.json").read_text("utf-8"))
 

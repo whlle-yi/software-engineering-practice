@@ -54,7 +54,7 @@
 
 ## 四、本地运行
 
-- 双击 `项目本体\启动排课系统.cmd`：探测 5000 端口（已在跑则直接开浏览器）→ 检查 MySQL 3306 → 起 Flask（5000）与 pi-bridge（8710）→ 打开 `http://127.0.0.1:5000/`。脚本内写死解释器 `D:\Python\pythoncore-3.13-64\python.exe`，换机需改这一行。
+- 双击 `项目本体\启动排课系统.cmd`：探测 5000 端口（已在跑则直接开浏览器）→ 检查 MySQL 3306 → 起 Flask（5000）与 pi-bridge（8710）→ 打开 `http://127.0.0.1:5000/`。解释器与项目路径在 `项目本体\local.env.cmd` 里配置（本机私有、不入库），换机只改这一个文件；没有该文件时脚本回退到 PATH 中的 python。
 - 桌面快捷方式 `排课系统原型.url`，图标取自 `项目本体\assets\sched-logo.ico`；需开机常驻用登录自启 `Startup\排课系统服务.cmd`。
 - 依赖：Python 3.13、MySQL 8.0、Node 22（仅 pi-bridge 用）。三角色账号与接口说明见 `项目本体\README.md`。
 - 改过后端代码，先 `netstat -ano | findstr :5000` 找 PID 结束旧进程再重启，否则跑的还是旧代码。
@@ -62,7 +62,7 @@
 ## 五、工作约定
 
 - **git 仓库在课程根**，一个仓库覆盖全部工作区；不入库：`.workbuddy\`（前代助手遗留）、`.zcode\`、`node_modules\`、`__pycache__`、`~$*` 锁文件。
-- **生成 Office 文档必须用系统 python**（`C:\Users\32530\AppData\Local\Microsoft\WindowsApps\python.exe`），只有它带 python-docx 与 pywin32。
+- **生成 Office 文档要用带 python-docx 与 pywin32 的解释器**（Windows 上是系统装的那个，或 Store 版 `python.exe` 的 WindowsApps 别名），托管环境里的 python 缺这两个库。
 - **COM 操作（更新目录、导 PDF）一律用 WPS**（`KWPS.Application`，DispatchEx 独立实例 + 逐调用退避重试），**禁用 Word.Application**——本机真 Word 与 WPS 保存链不同。
 - **模板原样不要「统一」**：二级标题黑体、三级宋体；指导语（「说明……」）必须删掉替换。
 - **推送只在用户明确要求时执行**，不主动推；`git add -A` 会纳入未跟踪文件，误加用 `git rm --cached` 撤回。

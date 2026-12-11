@@ -14,7 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, FixedFormatter
 
 HERE = Path(__file__).resolve().parent
-SKILL_ROOT = Path("C:/Users/32530/.zcode/skills/pretty-charts")
+SKILL_ROOT = Path.home() / ".zcode" / "skills" / "pretty-charts"
 PALETTE = json.loads((SKILL_ROOT / "references/assets/palettes/business.json").read_text(encoding="utf-8"))
 
 PRIMARY = PALETTE["primary"]                 # #4E79A7

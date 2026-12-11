@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle, Ellipse
 
 HERE = Path(__file__).resolve().parent
-SKILL_ROOT = Path("C:/Users/32530/.zcode/skills/pretty-charts")
+SKILL_ROOT = Path.home() / ".zcode" / "skills" / "pretty-charts"
 PALETTE = json.loads((SKILL_ROOT / "references/assets/palettes/business.json").read_text(encoding="utf-8"))
 
 PRIMARY = PALETTE["primary"]

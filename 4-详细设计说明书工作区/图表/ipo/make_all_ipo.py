@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ipo_lib import draw_ipo
 
-ROOT = Path(r"D:/AAA-课程/软件工程实践/4-详细设计说明书工作区/图表")
+ROOT = Path(__file__).resolve().parent
 
 SPECS = {
     "图3-1": dict(
