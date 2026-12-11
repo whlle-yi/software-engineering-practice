@@ -17,6 +17,10 @@
 *.drawio  text
 *.puml    text
 
+# Windows 批处理：必须 CRLF，存成 LF 会让 goto 与标签行解析异常
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
 # 二进制文档：不做行尾转换，不参与文本 diff
 *.docx    binary
 *.doc     binary
