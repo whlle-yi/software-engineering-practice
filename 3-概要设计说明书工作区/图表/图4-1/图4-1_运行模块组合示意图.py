@@ -3,7 +3,7 @@
 
 五种外界运行控制 → 五种运行组合（纵向模块链）→ 公共认证 M1 / 公共数据访问 M8，
 底部横带标注支持软件与外部依赖。列长差异直接表达「不同运行历经不同模块」。
-business 色板，600dpi PNG 注入 docx。"""
+2026-12-15 精简版：图内只留术语与短语，长句移入正文；business 色板，600dpi PNG。"""
 import json
 from pathlib import Path
 
@@ -48,9 +48,9 @@ def node(cx, cy, w, h, code, desc, fc="white", ec=PRIMARY, code_c=PRIMARY,
     ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h,
                                 boxstyle="round,pad=0.16,rounding_size=0.6",
                                 fc=fc, ec=ec, lw=1.0, zorder=zorder))
-    ax.text(cx, cy + 1.35, code, ha="center", va="center", fontsize=7.0,
+    ax.text(cx, cy + 1.35, code, ha="center", va="center", fontsize=7.4,
             color=code_c, zorder=zorder + 1, fontweight="bold")
-    ax.text(cx, cy - 0.85, desc, ha="center", va="center", fontsize=7.8,
+    ax.text(cx, cy - 0.85, desc, ha="center", va="center", fontsize=8.2,
             color=desc_c, zorder=zorder + 1)
 
 
@@ -61,17 +61,17 @@ def arrow(x0, y0, x1, y1, color=C_EXT, lw=1.0, zorder=4):
 
 
 # ---------------- 顶部：五种外界运行控制 ----------------
-band(1.5, 98.5, 89.8, 96.6, BAND, GREY_EDGE, lw=0.9)
-ax.text(50, 93.2, "外界运行控制（授权用户经 Web 界面触发，或系统定时任务触发）",
-        ha="center", va="center", fontsize=8.2, color=C_EXT)
+band(1.5, 98.5, 90.0, 96.3, BAND, GREY_EDGE, lw=0.9)
+ax.text(50, 93.2, "外界运行控制", ha="center", va="center", fontsize=9.2,
+        color=C_TEXT, fontweight="bold")
 
 COLS = [10, 30, 50, 70, 90]
 RUNS = [
-    ("R1", "期初排课", "学期初 · 写密集"),
-    ("R2", "课表查询", "学期内 · 读密集"),
-    ("R3", "调课处理", "学期中 · 不定期"),
-    ("R4", "智能问答", "PiAgent · 按需"),
-    ("R5", "数据维护", "低频 · 留痕"),
+    ("R1", "期初排课", "写密集"),
+    ("R2", "课表查询", "读密集"),
+    ("R3", "调课处理", "不定期"),
+    ("R4", "智能问答", "PiAgent"),
+    ("R5", "数据维护", "低频"),
 ]
 Y_RUN, H_RUN = 81.5, 8.6
 for cx, (rid, n1, n2) in zip(COLS, RUNS):
@@ -79,15 +79,15 @@ for cx, (rid, n1, n2) in zip(COLS, RUNS):
                                 boxstyle="round,pad=0.16,rounding_size=0.6",
                                 fc="white", ec=PRIMARY, lw=1.1, zorder=3))
     ax.text(cx, Y_RUN + 1.9, f"{rid}  {n1}", ha="center", va="center",
-            fontsize=7.7, color=C_TEXT, fontweight="bold", zorder=4)
+            fontsize=8.0, color=C_TEXT, fontweight="bold", zorder=4)
     ax.text(cx, Y_RUN - 2.0, n2, ha="center", va="center",
-            fontsize=7.3, color=C_EXT, zorder=4)
+            fontsize=7.6, color=C_EXT, zorder=4)
     arrow(cx, Y_RUN - H_RUN / 2 - 0.16, cx, 76.4)
 
 # ---------------- 公共认证入口 M1 ----------------
 band(1.5, 98.5, 68.0, 76.0, LIGHT, PRIMARY, lw=1.0, zorder=2)
-ax.text(50, 72.0, "M1 用户与权限管理 · 全部运行组合的统一认证与 RBAC 鉴权入口",
-        ha="center", va="center", fontsize=8.4, color=C_TEXT)
+ax.text(50, 72.0, "M1 用户与权限管理（统一认证）", ha="center", va="center",
+        fontsize=9.0, color=C_TEXT)
 
 # ---------------- 五种运行组合的模块链 ----------------
 LAYERS = [61.0, 52.0, 43.0, 34.0, 25.0]
@@ -120,21 +120,21 @@ for (rid, _, _), cx in zip(RUNS, COLS):
 
 # ---------------- 公共数据访问 M8 ----------------
 band(1.5, 98.5, 11.0, 19.0, LIGHT, PRIMARY, lw=1.0, zorder=2)
-ax.text(50, 15.0, "M8 数据访问与审计 · 统一事务与加锁串行 · 全部读写经此落库（MySQL 8.0）",
-        ha="center", va="center", fontsize=8.4, color=C_TEXT)
+ax.text(50, 15.0, "M8 数据访问与审计（统一落库）", ha="center", va="center",
+        fontsize=9.0, color=C_TEXT)
 
 # ---------------- 底部：支持软件与外部依赖 ----------------
-band(1.5, 98.5, 0.9, 9.5, BAND, GREY_EDGE, lw=0.9)
-ax.text(50, 7.3,
-        "支持软件：Linux／Windows Server｜Python 3.10+（Flask 3 + SQLAlchemy）｜MySQL 8.0",
-        ha="center", va="center", fontsize=7.0, color=C_EXT)
-ax.text(50, 4.8,
-        "客户端：Vue 3 单页应用，浏览器访问、无需安装",
-        ha="center", va="center", fontsize=7.0, color=C_EXT)
-ax.text(50, 2.3,
-        "外部依赖：大语言模型 API（HTTPS，仅 R4；不可用时 R4 降级停用，其余组合不受影响）",
-        ha="center", va="center", fontsize=7.0, color=ACCENT)
+band(1.5, 98.5, 0.9, 9.8, BAND, GREY_EDGE, lw=0.9)
+ax.text(50, 7.5,
+        "支持软件：Linux／Windows Server · Python 3.10+（Flask 3 + SQLAlchemy）· MySQL 8.0",
+        ha="center", va="center", fontsize=7.5, color=C_EXT)
+ax.text(50, 5.0,
+        "客户端：Vue 3 单页应用，浏览器访问",
+        ha="center", va="center", fontsize=7.5, color=C_EXT)
+ax.text(50, 2.4,
+        "外部依赖：大语言模型 API（仅 R4，不可用时降级）",
+        ha="center", va="center", fontsize=7.5, color=ACCENT)
 
-out = HERE / "图4-1_运行模块组合示意图_20261205.png"
+out = HERE / "图4-1_运行模块组合示意图_20261215.png"
 fig.savefig(out, dpi=600, facecolor="white")
 print(out)
