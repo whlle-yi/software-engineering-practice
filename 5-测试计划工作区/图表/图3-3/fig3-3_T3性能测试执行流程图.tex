@@ -1,0 +1,48 @@
+% 图 3-3  T3-PERF 性能测试执行流程（2026-12-16）
+% 依据：测试计划 3.3.4 过程；流程图只画步骤与分支，控制命令在正文分点说明
+\documentclass[border=6pt,10pt]{standalone}
+\input{../图2-1/tikz/preamble.tex}
+\input{../图2-1/tikz/flowchart-styles.tex}
+\input{../图2-1/tikz/bizmode.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+
+\tikzset{
+  procbox/.style={draw=pcBiz!80, fill=white, rounded corners=2pt, align=center,
+               font=\small, text=pcBizText, inner sep=2pt,
+               text width=2.75cm, minimum height=0.62cm, line width=0.7pt},
+  decnode/.style={shape=diamond, aspect=2.1, draw=pcBiz!80, fill=white, align=center,
+              font=\small, text=pcBizText, inner sep=1pt, line width=0.7pt},
+  endcap/.style={draw=pcBiz!80, fill=pcBiz, rounded corners=8pt, align=center,
+               font=\small, text=white, inner sep=2pt,
+               text width=2.75cm, minimum height=0.5cm, line width=0.7pt},
+  fl/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText},
+  fb/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText, dashed},
+  lab/.style={font=\small, text=pcBizText, fill=white, inner sep=1.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  \node[endcap]  (s)  at (0, 0) {开始};
+  \node[procbox] (p1) at (0, -1.06) {全量数据导入、\\服务预热};
+  \node[procbox] (p2) at (0, -2.12) {空跑一轮取基线};
+  \node[procbox] (p3) at (0, -3.38) {逐链路计时 5 轮\\取中位数};
+  \node[decnode] (d)  at (0, -4.58) {指标达标？};
+  \node[procbox] (f)  at (3.30, -4.58) {复测超指标链路\\核对数据量};
+  \node[endcap]  (e)  at (0, -5.90) {汇总性能数据\\出具测试报告};
+
+  % 主流程
+  \draw[fl] (s) -- (p1);
+  \draw[fl] (p1) -- (p2);
+  \draw[fl] (p2) -- (p3);
+  \draw[fl] (p3) -- (d);
+  \draw[fl] (d) -- node[lab, left=3pt] {是} (e);
+
+  % 未达标：复测超指标链路后回到计时
+  \draw[fl] (d.east) -- node[lab, above=1pt] {否} (f.west);
+  \draw[fb] (f.east) -- (4.90, -4.58) -- (4.90, -3.38) -- (p3.east);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,57 @@
+% 图 3-2  T2-INTF 接口测试执行流程（2026-12-16）
+% 依据：测试计划 3.2.4 过程；模板 3.1.4「一个个步骤和控制命令」；流程图只画步骤与分支，控制命令在正文分点说明
+\documentclass[border=6pt,10pt]{standalone}
+\input{../图2-1/tikz/preamble.tex}
+\input{../图2-1/tikz/flowchart-styles.tex}
+\input{../图2-1/tikz/bizmode.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+
+\tikzset{
+  procbox/.style={draw=pcBiz!80, fill=white, rounded corners=2pt, align=center,
+               font=\small, text=pcBizText, inner sep=2pt,
+               text width=2.75cm, minimum height=0.62cm, line width=0.7pt},
+  decnode/.style={shape=diamond, aspect=2.1, draw=pcBiz!80, fill=white, align=center,
+              font=\small, text=pcBizText, inner sep=1pt, line width=0.7pt},
+  endcap/.style={draw=pcBiz!80, fill=pcBiz, rounded corners=8pt, align=center,
+               font=\small, text=white, inner sep=2pt,
+               text width=2.75cm, minimum height=0.5cm, line width=0.7pt},
+  fl/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText},
+  fb/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText, dashed},
+  lab/.style={font=\small, text=pcBizText, fill=white, inner sep=1.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  \node[endcap]  (s)  at (0, 0) {开始};
+  \node[procbox] (p1) at (0, -0.98) {准备契约用例};
+  \node[procbox] (p2) at (0, -1.96) {逐资源冒烟};
+  \node[decnode] (d1) at (0, -2.97) {通过？};
+  \node[procbox] (p3) at (0, -4.14) {合法路径断言};
+  \node[procbox] (p4) at (0, -5.12) {非法参数断言};
+  \node[procbox] (p5) at (0, -6.10) {异常返回核对};
+  \node[decnode] (d2) at (0, -7.17) {全部通过？};
+  \node[procbox] (f)  at (3.30, -7.17) {登记缺陷\\修复、复测};
+  \node[endcap]  (e)  at (0, -8.60) {回归已修复缺陷\\出具测试小结};
+
+  % 主流程
+  \draw[fl] (s) -- (p1);
+  \draw[fl] (p1) -- (p2);
+  \draw[fl] (p2) -- (d1);
+  \draw[fl] (d1) -- node[lab, left=3pt] {是} (p3);
+  \draw[fl] (p3) -- (p4);
+  \draw[fl] (p4) -- (p5);
+  \draw[fl] (p5) -- (d2);
+  \draw[fl] (d2) -- node[lab, left=3pt] {是} (e);
+
+  % 冒烟不通过：回到准备
+  \draw[fb] (d1.west) -- (-2.85, -2.97) -- (-2.85, -0.98) -- (p1.west);
+  \node[lab] at (-2.35, -2.97) {否};
+  % 断言不通过：登记缺陷、修复、复测后回到合法路径断言
+  \draw[fl] (d2.east) -- node[lab, above=1pt] {否} (f.west);
+  \draw[fb] (f.east) -- (4.90, -7.17) -- (4.90, -4.14) -- (p3.east);
+
+\end{tikzpicture}
+\end{document}
