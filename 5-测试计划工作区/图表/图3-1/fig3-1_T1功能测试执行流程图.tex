@@ -1,0 +1,56 @@
+% 图 3-1  T1-FUNC 功能测试执行流程（2026-12-16）
+% 依据：测试计划 3.1.4 过程；模板 3.1.4「一个个步骤和控制命令，包括准备、初始化、中间步骤和运行结束方式」
+% 只画步骤与分支（准备→冒烟→初始化→逐模块执行→缺陷处理→结束），控制命令在正文分点说明
+\documentclass[border=6pt,10pt]{standalone}
+\input{../图2-1/tikz/preamble.tex}
+\input{../图2-1/tikz/flowchart-styles.tex}
+\input{../图2-1/tikz/bizmode.tex}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimHei}
+\pcBizMode
+
+\tikzset{
+  procbox/.style={draw=pcBiz!80, fill=white, rounded corners=2pt, align=center,
+               font=\small, text=pcBizText, inner sep=2pt,
+               text width=2.75cm, minimum height=0.62cm, line width=0.7pt},
+  decnode/.style={shape=diamond, aspect=2.1, draw=pcBiz!80, fill=white, align=center,
+              font=\small, text=pcBizText, inner sep=1pt, line width=0.7pt},
+  endcap/.style={draw=pcBiz!80, fill=pcBiz, rounded corners=8pt, align=center,
+               font=\small, text=white, inner sep=2pt,
+               text width=2.75cm, minimum height=0.5cm, line width=0.7pt},
+  fl/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText},
+  fb/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=pcBizText, dashed},
+  lab/.style={font=\small, text=pcBizText, fill=white, inner sep=1.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  \node[endcap] (s) at (0, 0) {开始};
+  \node[procbox] (p1) at (0, -1.05) {部署服务、\\初始化数据};
+  \node[procbox] (ps) at (0, -2.30) {冒烟用例：\\登录、课表查询};
+  \node[decnode]  (d1) at (0, -3.42) {通过？};
+  \node[procbox] (p2) at (0, -4.79) {按模块准备\\前置数据};
+  \node[procbox] (p3) at (0, -5.84) {逐模块执行用例};
+  \node[decnode]  (d2) at (0, -6.96) {通过？};
+  \node[procbox] (f)  at (3.30, -6.96) {登记缺陷\\修复、复测};
+  \node[endcap] (e)  at (0, -8.25) {回归已修复缺陷\\出具测试小结};
+
+  % 主流程
+  \draw[fl] (s) -- (p1);
+  \draw[fl] (p1) -- (ps);
+  \draw[fl] (ps) -- (d1);
+  \draw[fl] (d1) -- node[lab, right=2pt] {是} (p2);
+  \draw[fl] (p2) -- (p3);
+  \draw[fl] (p3) -- (d2);
+  \draw[fl] (d2) -- node[lab, right=2pt] {是} (e);
+
+  % 冒烟不通过：回到部署
+  \draw[fb] (d1.west) -- (-2.85, -3.42) -- (-2.85, -1.05) -- (p1.west);
+  \node[lab] at (-2.35, -3.42) {否};
+  % 用例不通过：登记缺陷、修复、复测后回到逐模块执行
+  \draw[fl] (d2.east) -- node[lab, above=1pt] {否} (f.west);
+  \draw[fb] (f.east) -- (4.90, -6.96) -- (4.90, -5.84) -- (p3.east);
+
+\end{tikzpicture}
+\end{document}
